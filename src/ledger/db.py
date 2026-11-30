@@ -47,9 +47,7 @@ class Account(Base):
 
     id: Mapped[int] = mapped_column(primary_key=True)
     name: Mapped[str] = mapped_column(String(50), unique=True)
-    rows: Mapped[list[TransactionRow]] = relationship(
-        back_populates="account"
-    )
+    rows: Mapped[list[TransactionRow]] = relationship(back_populates="account")
 
 
 class TransactionRow(Base):
@@ -63,12 +61,8 @@ class TransactionRow(Base):
     category: Mapped[str] = mapped_column(String(50))
     amount: Mapped[Decimal] = mapped_column(Money)
 
-    account_id: Mapped[int] = mapped_column(
-        ForeignKey("accounts.id")
-    )
-    account: Mapped[Account] = relationship(
-        back_populates="rows"
-    )
+    account_id: Mapped[int] = mapped_column(ForeignKey("accounts.id"))
+    account: Mapped[Account] = relationship(back_populates="rows")
 
 
 engine = create_engine(DATABASE_URL)

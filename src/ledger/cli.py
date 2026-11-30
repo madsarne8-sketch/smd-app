@@ -36,14 +36,10 @@ def parse_amount(text: str) -> Decimal:
     try:
         amount = Decimal(text)
     except InvalidOperation:
-        raise argparse.ArgumentTypeError(
-            f"not an amount: {text!r}"
-        ) from None
+        raise argparse.ArgumentTypeError(f"not an amount: {text!r}") from None
 
     if not amount.is_finite():
-        raise argparse.ArgumentTypeError(
-            f"not an amount: {text!r}"
-        )
+        raise argparse.ArgumentTypeError(f"not an amount: {text!r}")
 
     return amount
 
@@ -60,19 +56,11 @@ def make_parser() -> argparse.ArgumentParser:
         required=True,
     )
 
-    commands.add_parser(
-        "balance", help="balance of each account"
-    )
-    commands.add_parser(
-        "spending", help="spending by category"
-    )
-    commands.add_parser(
-        "months", help="net change of each month"
-    )
+    commands.add_parser("balance", help="balance of each account")
+    commands.add_parser("spending", help="spending by category")
+    commands.add_parser("months", help="net change of each month")
 
-    import_ = commands.add_parser(
-        "import", help="import transactions from CSV"
-    )
+    import_ = commands.add_parser("import", help="import transactions from CSV")
     import_.add_argument(
         "file",
         nargs="?",
@@ -80,9 +68,7 @@ def make_parser() -> argparse.ArgumentParser:
         default=DEFAULT_FILE,
     )
 
-    add = commands.add_parser(
-        "add", help="record one transaction"
-    )
+    add = commands.add_parser("add", help="record one transaction")
     add.add_argument("account")
     add.add_argument(
         "amount",
@@ -112,9 +98,7 @@ def main() -> None:
                 session,
                 args.file,
             )
-            print(
-                f"Imported {count} transactions from {args.file}"
-            )
+            print(f"Imported {count} transactions from {args.file}")
 
         elif args.command == "add":
             try:
@@ -127,28 +111,16 @@ def main() -> None:
                     args.date,
                 )
             except ValueError as error:
-                raise SystemExit(
-                    f"ledger: {error}"
-                ) from None
+                raise SystemExit(f"ledger: {error}") from None
 
-            print(
-                f"Added {args.amount} to {args.account}"
-            )
+            print(f"Added {args.amount} to {args.account}")
 
         else:
-            transactions = storage.load_transactions(
-                session
-            )
+            transactions = storage.load_transactions(session)
 
             if args.command == "balance":
-                print_totals(
-                    reports.balances(transactions)
-                )
+                print_totals(reports.balances(transactions))
             elif args.command == "spending":
-                print_spending(
-                    reports.spending_by_category(transactions)
-                )
+                print_spending(reports.spending_by_category(transactions))
             elif args.command == "months":
-                print_totals(
-                    reports.net_by_month(transactions)
-                )
+                print_totals(reports.net_by_month(transactions))
