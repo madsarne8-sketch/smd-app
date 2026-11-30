@@ -29,9 +29,7 @@ def read_csv(path: Path) -> list[Transaction]:
 
 def find_account(session: Session, name: str) -> Account | None:
     """Find an account by name, or return None."""
-    return session.scalars(
-        select(Account).where(Account.name == name)
-    ).first()
+    return session.scalars(select(Account).where(Account.name == name)).first()
 
 
 def get_or_create_account(session: Session, name: str) -> Account:
@@ -62,23 +60,46 @@ def import_csv(session: Session, path: Path) -> int:
     return len(transactions)
 
 
-def load_transactions(session: Session) -> list[Transaction]:
-    """Return all database transactions, oldest first."""
-    query = select(TransactionRow).order_by(
-        TransactionRow.date, TransactionRow.id
+def to_transaction(row: TransactionRow) -> Transaction:
+    """Convert a database row into a Transaction with its ID."""
+    return Transaction(
+        date=row.date,
+        account=row.account.name,
+        description=row.description,
+        category=row.category,
+        amount=row.amount,
+        id=row.id,
     )
-    rows = session.scalars(query)
 
-    return [
-        Transaction(
-            date=row.date,
-            account=row.account.name,
-            description=row.description,
-            category=row.category,
-            amount=row.amount,
-        )
-        for row in rows
-    ]
+
+def load_transactions(
+    session: Session,
+    account: str | None = None,
+    category: str | None = None,
+) -> list[Transaction]:
+    """Load transactions, optionally filtered by account or category."""
+    query = select(TransactionRow).order_by(TransactionRow.date, TransactionRow.id)
+
+    if account is not None:
+        query = query.join(Account).where(Account.name == account)
+
+    if category is not None:
+        query = query.where(TransactionRow.category == category)
+
+    return [to_transaction(row) for row in session.scalars(query)]
+
+
+def get_transaction(
+    session: Session,
+    transaction_id: int,
+) -> Transaction | None:
+    """Get one transaction by its ID, or None if not found."""
+    row = session.get(TransactionRow, transaction_id)
+
+    if row is None:
+        return None
+
+    return to_transaction(row)
 
 
 def add_transaction(
@@ -88,27 +109,41 @@ def add_transaction(
     category: str,
     description: str,
     day: date,
-) -> None:
-    """Record one transaction in an existing account."""
+) -> Transaction:
+    """Save a transaction and return it with its database ID."""
     account = find_account(session, account_name)
 
     if account is None:
-        raise ValueError(
-            f"there is no account called {account_name!r}"
-        )
+        raise ValueError(f"there is no account called {account_name!r}")
 
     if amount != round(amount, 2):
-        raise ValueError(
-            f"{amount} has more than two decimals"
-        )
+        raise ValueError(f"{amount} has more than two decimals")
 
-    session.add(
-        TransactionRow(
-            date=day,
-            account=account,
-            description=description,
-            category=category,
-            amount=amount,
-        )
+    row = TransactionRow(
+        date=day,
+        account=account,
+        description=description,
+        category=category,
+        amount=amount,
     )
+
+    session.add(row)
     session.commit()
+
+    return to_transaction(row)
+
+
+def delete_transaction(
+    session: Session,
+    transaction_id: int,
+) -> bool:
+    """Delete a transaction by ID. Return False if not found."""
+    row = session.get(TransactionRow, transaction_id)
+
+    if row is None:
+        return False
+
+    session.delete(row)
+    session.commit()
+
+    return True
