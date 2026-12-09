@@ -1,0 +1,185 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#f6f8fc">
+  <title>Ledger | Personal Finance</title>
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="style.css">
+  <script src="config.js" defer></script>
+  <script src="app.js" defer></script>
+</head>
+<body>
+  <div class="app-shell">
+    <aside class="sidebar">
+      <a class="brand" href="#" aria-label="Ledger home">
+        <span class="brand-mark">L</span>
+        <span>ledger<span class="brand-dot">.</span></span>
+      </a>
+
+      <p class="nav-label">WORKSPACE</p>
+      <nav class="navigation" aria-label="Main navigation">
+        <a href="#overview" class="nav-link active">
+          <span>◫</span> Overview
+        </a>
+        <a href="#transactions" class="nav-link">
+          <span>⇄</span> Transactions
+        </a>
+        <a href="#accounts" class="nav-link">
+          <span>▣</span> Accounts
+        </a>
+      </nav>
+
+      <div class="sidebar-footer">
+        <div class="sidebar-avatar">L</div>
+        <div>
+          <strong>Personal workspace</strong>
+          <small>Financial overview</small>
+        </div>
+      </div>
+    </aside>
+
+    <main class="main-content" id="overview">
+      <header class="topbar">
+        <div>
+          <p class="eyebrow">PERSONAL FINANCE</p>
+          <h1>Overview</h1>
+          <p class="subtitle">
+            Your money, organized in one place.
+          </p>
+        </div>
+        <button class="button button-primary" id="open-form"
+                type="button">
+          + Add transaction
+        </button>
+      </header>
+
+      <div id="message" role="status" aria-live="polite"></div>
+
+      <section id="accounts" class="section-block">
+        <div class="section-heading">
+          <div>
+            <h2>Account overview</h2>
+            <p>A snapshot of your current balances</p>
+          </div>
+          <button type="button" class="button button-ghost"
+                  id="refresh">
+            ↻ Refresh
+          </button>
+        </div>
+        <div id="account-cards" class="account-grid">
+          <p class="muted">Loading balances...</p>
+        </div>
+      </section>
+
+      <section class="section-block" id="transactions">
+        <div class="section-heading">
+          <div>
+            <h2>Transactions</h2>
+            <p>Review and manage your financial activity</p>
+          </div>
+          <span id="transaction-count" class="count-pill">0 records</span>
+        </div>
+
+        <div class="table-card">
+          <div class="table-toolbar">
+            <label class="search-wrap">
+              <span class="sr-only">Search transactions</span>
+              <input id="search" type="search"
+                     placeholder="Search transactions..."
+                     autocomplete="off">
+            </label>
+            <select id="account-filter"
+                    aria-label="Filter by account">
+              <option value="">All accounts</option>
+            </select>
+          </div>
+
+          <div class="table-scroll">
+            <table id="transactions-table">
+              <thead>
+                <tr>
+                  <th>Description</th>
+                  <th>Date</th>
+                  <th>Account</th>
+                  <th>Category</th>
+                  <th class="amount">Amount</th>
+                  <th class="actions">Action</th>
+                </tr>
+              </thead>
+              <tbody id="transaction-rows">
+                <tr>
+                  <td colspan="6">Loading transactions...</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+          <div class="table-footer">
+            <span id="table-summary">Loading records...</span>
+          </div>
+        </div>
+      </section>
+
+      <footer class="footer">
+        Ledger · Personal Finance Dashboard
+      </footer>
+    </main>
+  </div>
+
+  <dialog id="transaction-dialog">
+    <div class="dialog-header">
+      <div>
+        <h2>Add transaction</h2>
+        <p>Record a new financial activity</p>
+      </div>
+      <button id="close-form" type="button"
+              class="icon-button" aria-label="Close form">×</button>
+    </div>
+
+    <form id="new-transaction">
+      <label>
+        Date
+        <input type="date" name="date" required>
+      </label>
+
+      <label>
+        Account
+        <select name="account" id="form-account" required>
+          <option value="">Select an account</option>
+        </select>
+      </label>
+
+      <label>
+        Description
+        <input type="text" name="description"
+               maxlength="200" placeholder="e.g. Groceries" required>
+      </label>
+
+      <label>
+        Category
+        <input type="text" name="category"
+               maxlength="50" placeholder="e.g. groceries" required>
+      </label>
+
+      <label>
+        Amount (€)
+        <input type="text" name="amount"
+               inputmode="decimal"
+               placeholder="e.g. -25.50 or 1500.00"
+               required>
+        <small>Negative for expenses, positive for income.</small>
+      </label>
+      <p id="form-error" class="form-error"
+         role="alert" aria-live="assertive"></p>
+      <div class="dialog-actions">
+        <button type="button" class="button button-secondary"
+                id="cancel-form">Cancel</button>
+        <button type="submit" class="button button-primary"
+                id="submit-transaction">Save transaction</button>
+      </div>
+    </form>
+  </dialog>
+</body>
+</html>
